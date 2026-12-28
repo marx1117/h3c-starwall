@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>点亮我的星光 · H3C 存储产品线年会</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: radial-gradient(ellipse 90% 55% at 50% 18%, #122c5b 0%, #0a1a3a 42%, #040b1c 100%);
+    font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+    color: #eef5ff; -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 14% 12%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 76% 8%, rgba(89,212,255,.8), transparent),
+      radial-gradient(1.5px 1.5px at 88% 38%, rgba(247,213,140,.7), transparent),
+      radial-gradient(1px 1px at 22% 62%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1.5px 1.5px at 66% 82%, rgba(247,213,140,.55), transparent),
+      radial-gradient(1px 1px at 8% 88%, rgba(89,212,255,.7), transparent);
+    background-size: 220px 260px; opacity: .7;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 430px; min-height: 100vh; margin: 0 auto; padding: 22px 20px 26px; display: flex; flex-direction: column; }
+  .hidden { display: none !important; }
+
+  /* 星星装饰：签到前为暗色未点亮轮廓，签到成功才点亮 */
+  .star-box { text-align: center; margin: 2px auto 10px; width: 98px; height: 98px; position: relative; }
+  .star-halo {
+    position: absolute; inset: 0; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, rgba(247,213,140,.42) 0%, rgba(212,175,55,.12) 48%, transparent 72%);
+    transition: opacity .45s ease;
+  }
+  .star-svg { width: 98px; height: 98px; position: relative; animation: float 4s ease-in-out infinite; }
+  .star-body {
+    fill: rgba(89,212,255,.05);
+    stroke: rgba(247,213,140,.42);
+    stroke-width: 2;
+    transition: fill .45s ease, stroke .45s ease;
+  }
+  .star-facet { fill: rgba(247,213,140,.10); transition: fill .45s ease, opacity .45s ease; }
+  .star-box.lit .star-body { fill: url(#gold3d); stroke: #fff3cf; }
+  .star-box.lit .star-facet { fill: #fff9e8; opacity: .55; }
+  .star-box.lit .star-halo { opacity: 1; animation: breathe 3s ease-in-out infinite; }
+  .star-box.lit .star-svg { filter: drop-shadow(0 0 18px rgba(247,213,140,.75)); animation: starLight .65s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes breathe { 0%,100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1.12); opacity: 1; } }
+  @keyframes float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+  @keyframes starLight { 0% { transform: scale(.82) rotate(-10deg); } 62% { transform: scale(1.16) rotate(4deg); } 100% { transform: scale(1) rotate(0); } }
+
+  .hero-title {
+    text-align: center; font-size: 27px; font-weight: 800; letter-spacing: 3px;
+    background: linear-gradient(180deg, #fff7e1, #f7d58c 55%, #d4af37);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 14px rgba(247,213,140,.35));
+  }
+  .hero-sub { text-align: center; margin-top: 7px; font-size: 13px; letter-spacing: 2px; color: #9ac8f2; }
+  .hero-line { width: 140px; height: 1px; margin: 12px auto 16px; background: linear-gradient(90deg, transparent, #f7d58c, transparent); }
+
+  .card {
+    border-radius: 20px; padding: 18px 18px;
+    background: linear-gradient(160deg, rgba(21,49,96,.62), rgba(7,20,46,.78));
+    border: 1px solid rgba(89,212,255,.22);
+    box-shadow: 0 14px 40px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.07);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #b8d5f4; margin-bottom: 6px; letter-spacing: 1px; }
+  .field label .opt { font-size: 11px; color: #779fd0; }
+  .refresh-tags { font-size: 11px; color: #f7d58c; background: none; border: none; cursor: pointer; padding: 0; }
+  input[type=text], input[type=tel], select {
+    width: 100%; height: 43px; border-radius: 12px; padding: 0 14px;
+    font-size: 16px; font-family: inherit; color: #fff6e4;
+    background: rgba(5,15,36,.68);
+    border: 1px solid rgba(89,212,255,.26);
+    outline: none; transition: border-color .2s, box-shadow .2s;
+    -webkit-appearance: none; appearance: none;
+  }
+  input::placeholder { color: #6e93c2; }
+  input:focus, select:focus { border-color: rgba(247,213,140,.8); box-shadow: 0 0 0 3px rgba(247,213,140,.12); }
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: ""; position: absolute; right: 16px; top: 16px; width: 8px; height: 8px;
+    border-right: 2px solid #f7d58c; border-bottom: 2px solid #f7d58c; transform: rotate(45deg); pointer-events: none;
+  }
+  select { padding-right: 36px; }
+  select option { background: #0d2247; color: #eef5ff; }
+
+  /* 内嵌联想列表：参与文档流，不遮挡后续字段 */
+  .suggest-box { margin-top: 8px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(247,213,140,.28); background: rgba(6,18,42,.92); }
+  .suggest-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid rgba(89,212,255,.10);
+  }
+  .suggest-item:last-child { border-bottom: none; }
+  .suggest-item:active, .suggest-item:hover { background: rgba(247,213,140,.12); }
+  .suggest-item b { color: #fff3d6; font-weight: 600; }
+  .suggest-item span { color: #8cc4f2; font-size: 12px; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tag {
+    font-size: 11.5px; line-height: 1.25; padding: 6px 9px; border-radius: 999px; cursor: pointer;
+    color: #f9dfa7; background: rgba(247,213,140,.10);
+    border: 1px solid rgba(247,213,140,.34);
+    transition: all .18s;
+  }
+  .tag:active { background: rgba(247,213,140,.26); transform: scale(.97); }
+
+  #errorBar {
+    display: none; margin: 2px 0 14px; padding: 10px 12px; border-radius: 10px;
+    font-size: 13px; line-height: 1.45; color: #ffd8c8;
+    background: rgba(180,56,42,.22); border: 1px solid rgba(255,132,102,.55);
+  }
+  .primary-btn {
+    width: 100%; height: 50px; border-radius: 14px; border: none; cursor: pointer;
+    font-size: 18px; font-weight: 800; letter-spacing: 3px; font-family: inherit;
+    color: #1a1204;
+    background: linear-gradient(100deg, #d4af37, #f7d58c 48%, #e8bc62);
+    box-shadow: 0 8px 26px rgba(247,213,140,.34), inset 0 1px 0 rgba(255,255,255,.6);
+    transition: transform .15s, filter .15s;
+  }
+  .primary-btn:active { transform: scale(.98); filter: brightness(1.06); }
+  .primary-btn:disabled { opacity: .6; cursor: default; }
+  .foot-note { margin-top: 16px; text-align: center; font-size: 11px; color: #6d93c2; letter-spacing: 1px; }
+
+  /* ---- 已签到页：沿用同一颗星，点亮即可 ---- */
+  .done-hero { text-align: center; margin-top: 4px; }
+  .done-star { width: 128px; height: 128px; margin: 0 auto 10px; position: relative; animation: burstIn .75s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes burstIn { from { opacity: 0; transform: scale(.5) rotate(-18deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+  .done-star .star-halo { opacity: 1; inset: -10px; animation: breathe 3s ease-in-out infinite; }
+  .done-star .star-svg { width: 128px; height: 128px; filter: drop-shadow(0 0 22px rgba(247,213,140,.85)); animation: starGlow 2s ease-in-out infinite alternate; }
+  .done-star .star-body { fill: url(#goldDone); stroke: #fff3cf; stroke-width: 1.5; }
+  .done-star .star-facet { fill: #fff9e8; opacity: .55; }
+  @keyframes starGlow { from { filter: drop-shadow(0 0 14px rgba(247,213,140,.65)); } to { filter: drop-shadow(0 0 30px rgba(247,213,140,1)); } }
+  .done-name { margin-top: 8px; font-size: 28px; font-weight: 800; color: #fff6e0; }
+  .done-dept { display: inline-block; margin-top: 7px; padding: 4px 12px; border-radius: 8px; font-size: 12px; color: #9be4ff;
+    background: rgba(89,212,255,.13); border: 1px solid rgba(89,212,255,.28); }
+  .done-msg { margin: 14px auto 0; max-width: 330px; font-size: 14px; line-height: 1.6; color: #f3dba8; }
+  .live-bar {
+    margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 13px; color: #9ac8f2;
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #59d4ff; box-shadow: 0 0 10px #59d4ff; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+  .live-bar b { color: #f7d58c; font-size: 16px; }
+
+  .remote-title { font-size: 13px; color: #9dc6f0; letter-spacing: 2px; margin-bottom: 12px; }
+  .call-btn {
+    width: 100%; height: 62px; border-radius: 16px; border: none; cursor: pointer;
+    font-size: 21px; font-weight: 800; letter-spacing: 2px; white-space: nowrap; font-family: inherit;
+    color: #1a1204;
+    background: linear-gradient(100deg, #d4af37, #ffe2a2 50%, #d4af37);
+    box-shadow: 0 8px 28px rgba(247,213,140,.42), inset 0 1px 0 rgba(255,255,255,.7);
+    transition: transform .1s;
+  }
+  .call-btn:active { transform: scale(.96); }
+  .call-btn.pulse { animation: callPulse .4s ease; }
+  @keyframes callPulse { 0% { box-shadow: 0 0 0 0 rgba(247,213,140,.7); } 100% { box-shadow: 0 0 0 18px rgba(247,213,140,0); } }
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .action-card {
+    border-radius: 14px; padding: 14px 10px; cursor: pointer; text-align: center;
+    background: linear-gradient(150deg, rgba(89,212,255,.12), rgba(247,213,140,.07));
+    border: 1px solid rgba(89,212,255,.3);
+    transition: transform .15s, border-color .2s;
+    font-family: inherit; color: #eef5ff;
+  }
+  .action-card:active { transform: scale(.97); }
+  .action-card .emoji-less { font-size: 19px; font-weight: 800; color: #f7d58c; }
+  .action-card .sub { margin-top: 4px; font-size: 11px; color: #9ac8f2; }
+  .action-card:disabled { opacity: .48; cursor: default; border-color: rgba(120,150,190,.25); }
+  .dm-row { display: flex; gap: 8px; margin-top: 12px; }
+  .dm-row input { flex: 1; }
+  .dm-row button {
+    width: 76px; border-radius: 12px; border: 1px solid rgba(247,213,140,.7); cursor: pointer;
+    background: linear-gradient(120deg, rgba(247,213,140,.22), rgba(212,175,55,.14));
+    color: #f7d58c; font-size: 14px; font-weight: 700; font-family: inherit;
+  }
+  .dm-row button:disabled { opacity: .45; cursor: default; }
+  .toast {
+    display: none; margin-top: 10px; padding: 8px 12px; border-radius: 9px;
+    font-size: 12px; color: #ffe2b0; background: rgba(247,213,140,.12);
+    border: 1px solid rgba(247,213,140,.4);
+  }
+  .count-hint { margin-top: 6px; text-align: right; font-size: 11px; color: #779fd0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 未签到 -->
+  <div id="formView">
+    <div class="star-box" id="starBox">
+      <div class="star-halo"></div>
+      <svg class="star-svg" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="gold3d" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff8e4"/><stop offset="45%" stop-color="#f7d58c"/><stop offset="100%" stop-color="#c9962c"/>
+          </linearGradient>
+        </defs>
+        <polygon class="star-body" points="60,6 73,44 113,44 81,68 93,108 60,84 27,108 39,68 7,44 47,44"/>
+        <polygon class="star-facet" points="60,6 73,44 60,52 47,44"/>
+      </svg>
+    </div>
+    <div class="hero-title">点亮我的星光</div>
+    <div class="hero-sub">H3C 存储产品线 · 新春年会签到</div>
+    <div class="hero-line"></div>
+
+    <div class="card">
+      <div class="field">
+        <label for="nameInput">你的姓名 <span class="opt">必填</span></label>
+        <input id="nameInput" type="text" maxlength="20" placeholder="输入姓名，可从联想中选择" autocomplete="off">
+        <div id="suggestBox" class="suggest-box hidden"></div>
+      </div>
+      <div class="field">
+        <label for="deptSelect">所在部门</label>
+        <div class="select-wrap">
+          <select id="deptSelect"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>星光祝福语 <button type="button" class="refresh-tags" id="refreshTags">换一批</button></label>
+        <div class="tags" id="blessingTags"></div>
+        <input id="msgInput" type="text" maxlength="100" placeholder="写一句给存储团队的祝福">
+      </div>
+      <div id="errorBar"></div>
+      <button type="button" class="primary-btn" id="submitBtn">点亮我的星光</button>
+    </div>
+    <div class="foot-note">扫码即入场 · 全场星光与你同频</div>
+  </div>
+
+  <!-- 已签到 -->
+  <div id="doneView" class="hidden">
+    <div class="done-hero">
+      <div class="done-star">
+        <div class="star-halo"></div>
+        <svg class="star-svg" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldDone" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff8e4"/><stop offset="45%" stop-color="#f7d58c"/><stop offset="100%" stop-color="#c9962c"/>
+            </linearGradient>
+          </defs>
+          <polygon class="star-body" points="60,6 73,44 113,44 81,68 93,108 60,84 27,108 39,68 7,44 47,44"/>
+          <polygon class="star-facet" points="60,6 73,44 60,52 47,44"/>
+        </svg>
+      </div>
+      <div class="done-name" id="doneName">—</div>
+      <div class="done-dept" id="doneDept">—</div>
+      <div class="done-msg" id="doneMsg">—</div>
+      <div class="live-bar"><i class="live-dot"></i>全场已点亮 <b id="liveCount">0</b> 颗星光</div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <div class="remote-title">星光遥控器</div>
+      <button type="button" class="call-btn" id="callBtn">✦ 星光打 Call ✦</button>
+      <div class="action-grid">
+        <button type="button" class="action-card" id="fireworkBtn">
+          <div class="emoji-less">许愿烟花</div>
+          <div class="sub" id="fireworkSub">点亮夜空</div>
+        </button>
+        <button type="button" class="action-card" id="quakeBtn">
+          <div class="emoji-less">星穹许愿</div>
+          <div class="sub" id="quakeSub">全场震荡</div>
+        </button>
+      </div>
+      <div class="dm-row">
+        <input id="dmInput" type="text" maxlength="36" placeholder="发一条星光弹幕（最多36字）">
+        <button type="button" id="dmSendBtn">发送</button>
+      </div>
+      <div class="count-hint" id="dmHint">0 / 36 字</div>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div class="foot-note">互动会在大屏实时绽放</div>
+  </div>
+</div>
+<script src="/static/common.js"></script>
+<script src="/static/mobile.js"></script>
+</body>
+</html>

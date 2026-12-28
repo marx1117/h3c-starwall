@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>H3C 存储产品线年会 · 蓝金星光签到墙</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #040b1c;
+    font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+    color: #eaf2ff;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: absolute; width: 1920px; height: 1080px;
+    transform-origin: 0 0; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 65% at 50% 48%, #163566 0%, #0d2247 38%, #07162f 68%, #040b1c 100%);
+  }
+  #stage::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.75), transparent),
+      radial-gradient(1px 1px at 27% 42%, rgba(247,213,140,.65), transparent),
+      radial-gradient(1.5px 1.5px at 44% 12%, rgba(89,212,255,.7), transparent),
+      radial-gradient(1px 1px at 68% 22%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1.5px 1.5px at 84% 36%, rgba(247,213,140,.6), transparent),
+      radial-gradient(1px 1px at 92% 76%, rgba(89,212,255,.7), transparent),
+      radial-gradient(1px 1px at 18% 82%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1.5px 1.5px at 56% 88%, rgba(247,213,140,.55), transparent);
+    background-size: 420px 360px;
+    opacity: .72;
+  }
+  #bgCanvas, #mainCanvas { position: absolute; inset: 0; display: block; }
+  #qrCanvas { position: static; display: block; }
+  #bgCanvas { z-index: 1; }
+  #mainCanvas { z-index: 3; }
+  #danmakuLayer { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+  .dm {
+    position: absolute; white-space: nowrap; padding: 8px 24px; border-radius: 999px;
+    font-size: 22px; font-weight: 600; letter-spacing: .5px;
+    color: #fff6df;
+    background: linear-gradient(90deg, rgba(212,175,55,.08), rgba(247,213,140,.20), rgba(212,175,55,.08));
+    border: 1px solid rgba(247,213,140,.45);
+    box-shadow: 0 0 20px rgba(247,213,140,.16), inset 0 0 12px rgba(247,213,140,.10);
+    text-shadow: 0 0 10px rgba(247,213,140,.8), 0 1px 2px rgba(0,0,0,.5);
+    will-change: transform;
+  }
+  .dm .dm-name { color: #59d4ff; margin-right: 10px; font-size: 19px; }
+
+  .header { position: absolute; z-index: 8; top: 42px; left: 0; width: 100%; text-align: center; pointer-events: none; }
+  .title {
+    font-size: 66px; font-weight: 800; letter-spacing: 10px; line-height: 1.12;
+    background: linear-gradient(180deg, #fff8e2 0%, #f7d58c 42%, #d4af37 78%, #b8860b 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 26px rgba(247,213,140,.42)) drop-shadow(0 3px 4px rgba(0,0,0,.5));
+  }
+  .subtitle {
+    margin-top: 12px; font-size: 22px; letter-spacing: 8px; font-weight: 400;
+    color: rgba(159,209,255,.9); text-shadow: 0 0 14px rgba(89,212,255,.35);
+  }
+  .header-rule {
+    width: 420px; height: 1px; margin: 18px auto 0;
+    background: linear-gradient(90deg, transparent, rgba(247,213,140,.85), transparent);
+    box-shadow: 0 0 12px rgba(247,213,140,.6);
+  }
+
+  #welcomeBanner {
+    position: absolute; z-index: 20; top: 214px; left: 50%; transform: translate(-50%, -20px);
+    padding: 16px 56px; border-radius: 999px;
+    font-size: 34px; font-weight: 700; letter-spacing: 3px; white-space: nowrap;
+    color: #fff5d6;
+    background: linear-gradient(100deg, rgba(65,45,10,.92), rgba(150,112,32,.94), rgba(65,45,10,.92));
+    border: 1.5px solid rgba(247,213,140,.95);
+    box-shadow: 0 0 40px rgba(247,213,140,.55), inset 0 0 22px rgba(247,213,140,.28);
+    text-shadow: 0 0 16px rgba(247,213,140,.9);
+    opacity: 0; pointer-events: none; transition: opacity .45s ease, transform .45s ease;
+  }
+  #welcomeBanner.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .glass {
+    background: linear-gradient(160deg, rgba(16,41,82,.62), rgba(6,19,44,.72));
+    border: 1px solid rgba(89,212,255,.24);
+    box-shadow: 0 14px 48px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-radius: 22px;
+  }
+  .panel-title {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 23px; font-weight: 700; letter-spacing: 3px; color: #f7d58c;
+    text-shadow: 0 0 14px rgba(247,213,140,.35);
+  }
+  .panel-title::before {
+    content: ""; width: 5px; height: 22px; border-radius: 3px;
+    background: linear-gradient(180deg, #f7d58c, #d4af37);
+    box-shadow: 0 0 12px rgba(247,213,140,.7);
+  }
+
+  /* 右上统计卡 */
+  #statsWrap { position: absolute; z-index: 9; top: 42px; right: 46px; display: flex; gap: 16px; }
+  .stat-card { width: 250px; padding: 16px 20px 14px; border-radius: 20px; transition: all .3s ease; }
+  .stat-card .label { font-size: 15px; color: #a8c8ee; letter-spacing: 1px; white-space: nowrap; }
+  .stat-card .big {
+    font-size: 58px; font-weight: 800; line-height: 1.1; margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff6dd, #f7d58c 55%, #d4af37);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 16px rgba(247,213,140,.35));
+  }
+  .stat-card .unit { font-size: 17px; color: #9dc8f5; margin-left: 5px; font-weight: 500; }
+  .progress { height: 8px; border-radius: 6px; margin-top: 12px; background: rgba(89,212,255,.14); overflow: hidden; }
+  .progress i {
+    display: block; height: 100%; width: 0%; border-radius: 6px;
+    background: linear-gradient(90deg, #59d4ff, #f7d58c, #d4af37);
+    box-shadow: 0 0 14px rgba(247,213,140,.7); transition: width .6s cubic-bezier(.2,.8,.2,1);
+  }
+  .progress-note { display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; color: #88add9; }
+  .energy-card .big { font-size: 48px; }
+  .energy-card.hot {
+    border-color: rgba(247,213,140,.85);
+    background: linear-gradient(150deg, rgba(90,61,14,.75), rgba(28,22,12,.85));
+    box-shadow: 0 0 44px rgba(247,213,140,.42), inset 0 0 24px rgba(247,213,140,.16);
+  }
+  .energy-card.hot .label { color: #f7d58c; }
+
+  /* 左侧播报流 */
+  #leftPanel {
+    position: absolute; z-index: 9; left: 46px; top: 42px; width: 410px; height: 688px;
+    padding: 22px 20px; display: flex; flex-direction: column;
+  }
+  #leftPanel .panel-title { margin-bottom: 16px; }
+  #feed { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
+  .feed-item {
+    display: flex; align-items: center; gap: 13px; padding: 12px 14px; border-radius: 14px;
+    background: linear-gradient(100deg, rgba(89,212,255,.10), rgba(247,213,140,.07));
+    border: 1px solid rgba(89,212,255,.16);
+    animation: slideIn .55s cubic-bezier(.16,1,.3,1) both;
+  }
+  .feed-item.fresh { border-color: rgba(247,213,140,.75); box-shadow: 0 0 22px rgba(247,213,140,.28); }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: none; } }
+  .badge {
+    flex: 0 0 46px; width: 46px; height: 46px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 23px; font-weight: 800; color: #08152e;
+    background: linear-gradient(135deg, #fff3cf, #f7d58c 45%, #d4af37);
+    box-shadow: 0 0 16px rgba(247,213,140,.45);
+  }
+  .feed-body { min-width: 0; flex: 1; }
+  .feed-top { display: flex; align-items: baseline; gap: 8px; }
+  .feed-name { font-size: 20px; font-weight: 700; color: #fff5df; }
+  .feed-dept {
+    font-size: 12px; padding: 2px 8px; border-radius: 6px; color: #9be4ff;
+    background: rgba(89,212,255,.13); border: 1px solid rgba(89,212,255,.25);
+    white-space: nowrap;
+  }
+  .feed-msg {
+    margin-top: 5px; font-size: 14px; line-height: 1.4; color: #bcd6f2;
+    overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+
+  /* 右侧部门星图 + 祝福轮播 */
+  #rightPanel { position: absolute; z-index: 9; right: 46px; top: 248px; width: 410px; height: 790px; padding: 22px 22px; display: flex; flex-direction: column; gap: 22px; }
+  .dept-row { margin-bottom: 14px; }
+  .dept-head { display: flex; justify-content: space-between; font-size: 17px; margin-bottom: 7px; color: #d9e9ff; }
+  .dept-head b { color: #f7d58c; font-variant-numeric: tabular-nums; }
+  .dept-track { height: 12px; border-radius: 8px; background: rgba(89,212,255,.10); overflow: hidden; }
+  .dept-bar {
+    height: 100%; width: 0%; border-radius: 8px;
+    background: linear-gradient(90deg, #2d8cde, #59d4ff 42%, #f7d58c);
+    box-shadow: 0 0 12px rgba(89,212,255,.45);
+    transition: width .7s cubic-bezier(.2,.8,.2,1);
+  }
+  .blessing-box {
+    margin-top: auto; padding: 20px; border-radius: 16px;
+    background: linear-gradient(145deg, rgba(247,213,140,.12), rgba(89,212,255,.06));
+    border: 1px solid rgba(247,213,140,.28);
+  }
+  .blessing-box .panel-title { font-size: 19px; margin-bottom: 14px; }
+  #blessingText {
+    font-size: 21px; line-height: 1.55; font-weight: 600; color: #fff2d0;
+    text-shadow: 0 0 14px rgba(247,213,140,.3);
+    min-height: 66px; transition: opacity .4s ease;
+  }
+  #blessingFrom { margin-top: 10px; font-size: 14px; color: #95c6f0; text-align: right; }
+
+  /* 左下二维码 */
+  #qrCard {
+    position: absolute; z-index: 10; left: 46px; bottom: 42px; width: 250px;
+    padding: 16px 16px 14px; text-align: center; border-radius: 20px;
+    background: linear-gradient(160deg, rgba(18,45,88,.72), rgba(6,18,42,.82));
+    border: 1px solid rgba(247,213,140,.42);
+    box-shadow: 0 12px 40px rgba(0,0,0,.42), 0 0 26px rgba(247,213,140,.14);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    transition: opacity .4s, transform .4s;
+  }
+  .qr-frame {
+    display: inline-block; padding: 2px; margin: 2px; border-radius: 12px; background: #ffffff;
+    box-shadow: 0 0 18px rgba(247,213,140,.35);
+  }
+  #qrCanvas { display: block; width: 186px; height: 186px; border-radius: 10px; }
+  .qr-tip { margin-top: 10px; font-size: 17px; font-weight: 700; color: #f7d58c; letter-spacing: 2px; }
+
+  body.photo-mode #leftPanel, body.photo-mode #rightPanel, body.photo-mode #qrCard { opacity: 0; pointer-events: none; }
+  body.photo-mode #statsWrap { opacity: .75; }
+  body.qr-hidden #qrCard { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bgCanvas" width="1920" height="1080"></canvas>
+  <canvas id="mainCanvas" width="1920" height="1080"></canvas>
+  <div id="danmakuLayer"></div>
+
+  <div class="header">
+    <div class="title">聚力存芯 · 羊帆起航</div>
+    <div class="subtitle">H3C 存储产品线 · 新春年会星光签到</div>
+    <div class="header-rule"></div>
+  </div>
+  <div id="welcomeBanner"></div>
+
+  <div id="statsWrap">
+    <div class="stat-card glass">
+      <div class="label">已点亮星光</div>
+      <div class="big"><span id="countNum">0</span><span class="unit">人</span></div>
+      <div class="progress"><i id="progressFill"></i></div>
+      <div class="progress-note"><span>目标进度</span><span id="goalText">/ 600</span></div>
+    </div>
+    <div class="stat-card glass energy-card" id="energyCard">
+      <div class="label">星光热度 / 累计打 Call</div>
+      <div class="big" id="energyNum">0</div>
+      <div class="progress"><i id="energyFill"></i></div>
+      <div class="progress-note"><span>全场能量</span><span id="callsText">0 次</span></div>
+    </div>
+  </div>
+
+  <div id="leftPanel" class="glass">
+    <div class="panel-title">点亮瞬间</div>
+    <div id="feed"></div>
+  </div>
+
+  <div id="rightPanel" class="glass">
+    <div>
+      <div class="panel-title" style="margin-bottom:18px">部门星图</div>
+      <div id="deptChart"></div>
+    </div>
+    <div class="blessing-box">
+      <div class="panel-title">星光祝福</div>
+      <div id="blessingText"></div>
+      <div id="blessingFrom"></div>
+    </div>
+  </div>
+
+  <div id="qrCard">
+    <div class="qr-frame"><canvas id="qrCanvas"></canvas></div>
+    <div class="qr-tip">扫码点亮星光</div>
+  </div>
+</div>
+<script src="/static/common.js"></script>
+<script src="/static/qr.js"></script>
+<script src="/static/screen.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# 现场签到数据与通讯录，不进版本库
+data/*
+!data/.gitkeep
+
+# 本地运行与发布产物
+__pycache__/
+*.py[cod]
+.wbapp_*.genie
+.workbuddy/
+.DS_Store

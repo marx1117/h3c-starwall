@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>年会星光墙 · 主持人控制台</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; padding: 28px 32px 48px;
+    background: radial-gradient(ellipse 70% 50% at 50% 0%, #122b57 0%, #08162f 55%, #040b1c 100%);
+    font-family: "PingFang SC","Microsoft YaHei",sans-serif; color: #eaf2ff;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1180px; margin: 0 auto; }
+  .top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+  .brand { font-size: 26px; font-weight: 800; letter-spacing: 2px; color: #f7d58c; text-shadow: 0 0 18px rgba(247,213,140,.35); }
+  .brand small { display: block; font-size: 12px; letter-spacing: 2px; color: #8db9e8; margin-top: 5px; font-weight: 400; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; }
+  .links a {
+    text-decoration: none; font-size: 13px; padding: 9px 15px; border-radius: 9px;
+    color: #cfe6ff; background: rgba(89,212,255,.08); border: 1px solid rgba(89,212,255,.25);
+  }
+  .links a:hover { border-color: #f7d58c; color: #f7d58c; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+  .card {
+    border-radius: 16px; padding: 20px 22px;
+    background: linear-gradient(160deg, rgba(20,48,92,.6), rgba(7,20,46,.78));
+    border: 1px solid rgba(89,212,255,.2);
+    box-shadow: 0 10px 32px rgba(0,0,0,.28);
+  }
+  .card h3 { font-size: 14px; font-weight: 600; letter-spacing: 2px; color: #9fc8f2; margin-bottom: 12px; }
+  .metric { font-size: 44px; font-weight: 800; color: #f7d58c; font-variant-numeric: tabular-nums; }
+  .metric small { font-size: 15px; color: #9dc6f0; margin-left: 5px; }
+  .bar { height: 8px; border-radius: 6px; background: rgba(89,212,255,.12); margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #59d4ff, #f7d58c); transition: width .4s; }
+  .switch {
+    display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+    font-size: 20px; font-weight: 700; color: #f7d58c;
+  }
+  .switch .pill {
+    width: 52px; height: 28px; border-radius: 999px; background: rgba(89,212,255,.2);
+    border: 1px solid rgba(89,212,255,.35); position: relative; transition: all .2s;
+  }
+  .switch .pill::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #9fc8f2; transition: all .2s;
+  }
+  .switch.on .pill { background: rgba(247,213,140,.28); border-color: #f7d58c; }
+  .switch.on .pill::after { left: 27px; background: #f7d58c; box-shadow: 0 0 10px #f7d58c; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+  textarea, select {
+    width: 100%; border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 14px;
+    color: #eef5ff; background: rgba(5,15,36,.72); border: 1px solid rgba(89,212,255,.25); outline: none;
+  }
+  textarea { min-height: 132px; resize: vertical; line-height: 1.6; }
+  textarea:focus, select:focus { border-color: #f7d58c; }
+  select option { background: #0d2247; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+  .btn {
+    border: 1px solid rgba(89,212,255,.32); border-radius: 10px; cursor: pointer;
+    padding: 10px 15px; font-size: 13px; font-weight: 600; font-family: inherit; white-space: nowrap;
+    color: #e6f2ff; background: rgba(89,212,255,.10); transition: all .15s;
+  }
+  .btn:hover { border-color: #f7d58c; color: #f7d58c; }
+  .btn.gold { background: linear-gradient(100deg, #d4af37, #f7d58c); color: #1b1304; border-color: #f7d58c; }
+  .btn.danger { border-color: rgba(255,128,110,.5); color: #ffc2b6; background: rgba(180,56,42,.18); }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
+  .msg { margin-top: 10px; font-size: 12px; color: #9fd4ff; min-height: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid rgba(89,212,255,.12); }
+  th { color: #8db9e8; font-weight: 600; letter-spacing: 1px; }
+  td { color: #e3eeff; }
+  .tag {
+    display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px;
+    background: rgba(89,212,255,.13); color: #9be4ff; border: 1px solid rgba(89,212,255,.25);
+  }
+  .tag.demo { background: rgba(247,213,140,.12); color: #f7d58c; border-color: rgba(247,213,140,.35); }
+  .msg-cell { max-width: 390px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c4dcf6; }
+  .roster-wrap { max-height: 340px; overflow: auto; margin-top: 10px; border: 1px solid rgba(89,212,255,.14); border-radius: 10px; }
+  .roster-wrap table { min-width: 620px; }
+  .roster-wrap thead th { position: sticky; top: 0; background: #0c1e3d; z-index: 1; }
+  .roster-wrap td { padding: 7px 10px; }
+  .roster-wrap select { width: 100%; padding: 6px 8px; font-size: 12px; border-radius: 7px; }
+  .link-del { background: none; border: none; color: #ffb0a0; cursor: pointer; font-family: inherit; font-size: 12px; padding: 3px 6px; }
+  .link-del:hover { color: #ffd0c6; text-decoration: underline; }
+  .empty-hint { padding: 24px; text-align: center; color: #779fd0; font-size: 13px; }
+  .check-line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #9fc8f2; cursor: pointer; }
+  .check-line input { accent-color: #f7d58c; }
+  @media (max-width: 860px) { .cards, .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="brand">H3C 存储 · 星光墙控制台<small>聚力存芯 · 羊帆起航 / 主持人后台</small></div>
+    <div class="links">
+      <a href="/screen" target="_blank">大屏 /screen</a>
+      <a href="/screen?demo=1" target="_blank">录屏灌数 /screen?demo=1</a>
+      <a href="/" target="_blank">手机签到 /</a>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h3>已签到人数</h3>
+      <div class="metric"><span id="statCount">0</span><small>人</small></div>
+      <div class="bar"><i id="statBar"></i></div>
+      <div class="msg" id="goalNote">目标 600 人 · 0%</div>
+    </div>
+    <div class="card">
+      <h3>累计打 Call / 热度</h3>
+      <div class="metric"><span id="statCalls">0</span><small>次</small></div>
+      <div class="msg" id="deptNote">部门分布实时更新</div>
+    </div>
+    <div class="card">
+      <h3>互动总开关</h3>
+      <div class="switch on" id="switchBtn"><span class="pill"></span><span id="switchText">开启中</span></div>
+      <div class="msg" id="switchNote">点击切换暂停 / 恢复观众互动</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:22px">
+    <h3>通讯录名单总表 <span id="contactCount" style="color:#f7d58c;font-weight:400;letter-spacing:0"></span></h3>
+    <div class="roster-wrap">
+      <table>
+        <thead><tr><th style="width:60px">序号</th><th style="width:130px">姓名</th><th style="width:250px">部门（可改）</th><th style="width:70px">操作</th></tr></thead>
+        <tbody id="rosterRows"></tbody>
+      </table>
+      <div class="empty-hint" id="rosterEmpty">暂无通讯录，请在下方粘贴或从 CSV / TXT 文件导入</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>导入通讯录（Excel / CSV 直接粘贴）</h3>
+      <textarea id="importText" placeholder="每行一员，带上真实部门，无需选默认部门：&#10;姓名	部门&#10;张三	存储软件开发部&#10;李四,存储硬件与OEM产品开发部&#10;王五 存储测试部"></textarea>
+      <div class="row" style="flex-wrap:wrap">
+        <button type="button" class="btn gold" id="importBtn">导入名单</button>
+        <label class="check-line"><input type="checkbox" id="replaceCheck"> 覆盖导入</label>
+        <label class="btn" style="cursor:pointer">选择 CSV / TXT 文件<input type="file" id="importFile" accept=".csv,.txt,.tsv" style="display:none"></label>
+        <button type="button" class="btn danger" id="clearContactsBtn">清空名单</button>
+      </div>
+      <div class="msg" id="importMsg"></div>
+    </div>
+    <div class="card">
+      <h3>彩排与录屏工具</h3>
+      <div class="btn-group">
+        <button type="button" class="btn" data-sim="5">模拟签到 +5</button>
+        <button type="button" class="btn" data-sim="20">模拟签到 +20</button>
+        <button type="button" class="btn gold" data-effect="firework">大屏放烟花</button>
+        <button type="button" class="btn gold" data-effect="quake">大屏星穹震荡</button>
+        <button type="button" class="btn danger" id="clearDemoBtn">清除演示数据</button>
+        <button type="button" class="btn danger" id="resetBtn">全量重置</button>
+      </div>
+      <div class="msg" id="toolMsg">演示签到标记为 demo，清除演示数据不会影响真人签到</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>实时签到流水（最近 20 条）</h3>
+    <table>
+      <thead><tr><th style="width:60px">序号</th><th style="width:110px">姓名</th><th style="width:130px">部门</th><th>祝福语</th><th style="width:90px">时间</th><th style="width:80px">来源</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<script src="/static/common.js"></script>
+<script src="/static/admin.js"></script>
+</body>
+</html>
